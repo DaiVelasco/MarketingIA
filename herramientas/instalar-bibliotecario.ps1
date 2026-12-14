@@ -3,14 +3,14 @@ $ErrorActionPreference = 'Stop'
 $base = (Resolve-Path -LiteralPath $Proyecto).Path
 $programa = Join-Path $base 'biblioteca.py'
 if (!(Test-Path -LiteralPath $programa -PathType Leaf)) { throw 'No se encontró biblioteca.py en el proyecto.' }
-$python = (Get-Command pythonw.exe -ErrorAction Stop).Source
-$cli = (Get-Command codex.exe -ErrorAction Stop).Source
+$python = Join-Path $base '.venv\Scripts\pythonw.exe'
+if (!(Test-Path -LiteralPath $python)) { $python = (Get-Command pythonw.exe -ErrorAction Stop).Source }
 $inicio = [Environment]::GetFolderPath('Startup')
 if (!$inicio) { throw 'La cuenta actual no tiene carpeta de inicio.' }
 $shell = New-Object -ComObject WScript.Shell
 $enlace = $shell.CreateShortcut((Join-Path $inicio 'MarketingIA - Biblioteca audiovisual.lnk'))
 $enlace.TargetPath = $python
-$enlace.Arguments = ('"{0}" --codex "{1}" vigilar' -f $programa, $cli)
+$enlace.Arguments = ('"{0}" vigilar' -f $programa)
 $enlace.WorkingDirectory = $base
 $enlace.Description = 'Clasificar videos nuevos de las campañas de MarketingIA'
 $enlace.WindowStyle = 7

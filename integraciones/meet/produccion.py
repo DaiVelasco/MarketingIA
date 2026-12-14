@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import traceback
 import uuid
 import wave
@@ -37,7 +38,15 @@ def escribir(ruta, datos):
     tmp = ruta.with_name("." + uuid.uuid4().hex + ".tmp")
     try:
         tmp.write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")
-        os.replace(tmp, ruta)
+        # En Windows un lector de estado.json puede bloquear el reemplazo unos milisegundos.
+        for espera in (0.02, 0.05, 0.1, 0.2, 0.4, None):
+            try:
+                os.replace(tmp, ruta)
+                break
+            except PermissionError:
+                if os.name != "nt" or espera is None:
+                    raise
+                time.sleep(espera)
     finally:
         tmp.unlink(missing_ok=True)
 

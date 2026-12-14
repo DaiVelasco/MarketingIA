@@ -8,6 +8,12 @@ Para cada vídeo, Dirección puede elegir autónomamente entre las skills de Con
 
 Para un reel, consulta la pauta de cierre de la cuenta en su ficha de marca y memoria editorial. Si hay una placa aprobada, Guion reserva sus fotogramas, Edición la introduce desde el último plano propio y Revisión contrasta la imagen y el sonido del máster con la referencia. [Contrato de la placa final](OPERACION.md#placa-final-de-la-cuenta)
 
+## Acceso desde otras plataformas
+
+Usa este archivo como guía común en Codex, Claude Code, Antigravity y cualquier cliente de MarketingIA. Los perfiles del proyecto son independientes del programa instalado. Con MCP consulta `direccion`, `perfiles` y `diagnostico`. Sin MCP ejecuta `node marketingia.cjs listar` y `node marketingia.cjs ejecutar perfiles '{}'` desde la raíz. [Conexión y elección del modelo](PLATAFORMAS.md)
+
+Si el cliente admite subagentes, entrega a cada uno las instrucciones que devuelve `perfiles` con su rol y conserva los traspasos. Si carece de esa función, `consultar_especialista` permite solicitar un dictamen por rol al motor configurado. Dirección usa las herramientas disponibles para ejecutar y verificar el trabajo. Distingue cada dictamen de una ejecución, conserva la revisión del archivo final y registra toda limitación. Usa las mismas fuentes, memoria, presupuesto, formatos y controles de publicación en cualquier plataforma.
+
 ## Cómo delegar
 
 Para cada turno del calendario de reels, Dirección revisa los títulos y las primeras imágenes recientes con `campana.py historial-guiones CARPETA`. Encarga a Contenidos **un guion de rodaje completo**. Investigación documenta las afirmaciones de marca, Edición recibe la hoja por escenas y Revisión comprueba antes de grabar que el relato responde a la duda inicial. Dirección ejecuta `python campana.py validar-guion CARPETA --revision N --hoja` antes de pedir la voz. [Pauta de escritura y hoja para el taller](herramientas/GUION.md)

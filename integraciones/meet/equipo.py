@@ -1,8 +1,12 @@
 """Equipos que el representante presenta en Meet y especialidades que cubre cada uno."""
 
 import json
+import sys
 import tomllib
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from herramientas.modelos import perfiles
 
 EQUIPOS = {
     "Marketing": ("Valeria", {
@@ -25,9 +29,7 @@ def equipo():
              "codigo": "Código y desarrollo web. Explica formularios, arquitectura y medición.",
              "pauta": "Pauta digital, anuncios y coste por resultado.",
              "ux": "Experiencia de usuario y recorridos de compra o reserva."}
-    for archivo in sorted((raiz / ".codex/agents").glob("*.toml")):
-        perfil = tomllib.loads(archivo.read_text("utf-8-sig"))
-        roles[perfil["name"]] = perfil["description"]
+    roles.update({rol: p["descripcion"] for rol, p in perfiles(raiz).items()})
     equipos = []
     for area, (portavoz, nombres) in EQUIPOS.items():
         equipos.append({

@@ -84,17 +84,9 @@ try {
     }
     & node.exe integraciones/meet/reunion.cjs --diagnostico
     if ($LASTEXITCODE -ne 0) { throw 'Revisa el diagnostico anterior.' }
-    $comprobarCodex = @'
-import biblioteca
-try:
-    biblioteca.cliente_codex()
-except RuntimeError:
-    raise SystemExit(1)
-'@
-    & $pythonLocal -c $comprobarCodex
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host 'Para delegar nuevos montajes creativos, instala Codex CLI y ejecuta codex login.'
-    }
+    & $pythonLocal -X utf8 agentes.py diagnostico
+    if ($LASTEXITCODE -ne 0) { throw 'Revisa el diagnostico de agentes.' }
+    Write-Host 'Para conectar tu plataforma, consulta PLATAFORMAS.md o usa node marketingia.cjs conexion.'
     Write-Host 'Instalacion lista. Abre Verificar cuenta de Meet.cmd y despues Reunion MarketingIA.cmd.'
     Write-Host 'Para ensayar con el microfono, abre Reunion MarketingIA.cmd y pulsa Intro sin enlace.'
 } catch {

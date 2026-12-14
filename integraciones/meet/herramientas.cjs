@@ -30,7 +30,7 @@ const declaraciones = [
       texto: cadena('Rótulo opcional en hasta 3 líneas cortas.'), efecto: cadena('Transición o movimiento.', ['corte','fundido','acercamiento'])
     }, ['recurso','segundos'])), sonido: cadena('Conserva sonido de los planos existentes, silencia o usa una pista autorizada.', ['original','silencio','pista']), audio: recurso
   }, ['titulo','escenas']),
-  herramienta('encargar_equipo', 'Encarga un video al equipo real de MarketingIA en Codex. Contenidos escribe el guion y Edición prepara el montaje con las fuentes seleccionadas; se exporta un MP4 local para revisión. Busca primero materiales concretos. Úsala para pedidos creativos abiertos o revisiones que requieren criterio editorial.', {
+  herramienta('encargar_equipo', 'Encarga un video al equipo de MarketingIA con el modelo configurado. Contenidos escribe el guion y Edición prepara el montaje con las fuentes seleccionadas. Se exporta un MP4 local para revisión. Busca primero materiales concretos. Úsala para pedidos creativos abiertos o revisiones que requieren criterio editorial.', {
     fecha, titulo, indicacion: cadena('Brief literal con objetivo, pedido, cambios y elementos que conservar.'),
     recursos: lista(recurso)
   }, ['titulo','indicacion','recursos']),
@@ -39,17 +39,17 @@ const declaraciones = [
   }, ['encargo'])
 ];
 
-function ejecutar(nombre, args, llamada) {
+function ejecutar(nombre, args, llamada, programa = path.join(__dirname, 'produccion.py'), limite = 55000) {
   return new Promise(resolve => {
-    const hijo = spawn(python, ['-X', 'utf8', path.join(__dirname, 'produccion.py')], {
+    const hijo = spawn(python, ['-X', 'utf8', programa], {
       stdio: ['pipe','pipe','pipe'], windowsHide: true
     });
     const bloques = [];
     let longitud = 0;
-    const plazo = setTimeout(() => hijo.kill(), 55000);
+    const plazo = setTimeout(() => hijo.kill(), limite);
     hijo.stdout.on('data', bloque => {
       longitud += bloque.length;
-      if (longitud < 500000) bloques.push(bloque);
+      if (longitud < 4000000) bloques.push(bloque);
       else hijo.kill();
     });
     hijo.stderr.resume();

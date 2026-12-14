@@ -2,10 +2,10 @@
 from .edicion_reel import cargar, local, sha256, texto
 
 
-def orden_carrusel(folder, version):
+def orden_carrusel(folder, version, *, borrador=None):
     if version < 1:
         raise ValueError("Indica una revisión positiva del carrusel.")
-    path = folder / "guion" / f"carrusel-{version:02}.json"
+    path = borrador or folder / "guion" / f"carrusel-{version:02}.json"
     plan = cargar(path)
     if any(not texto(plan.get(key)) for key in ("cuenta", "objetivo", "cta")):
         raise ValueError("La orden necesita cuenta, objetivo y CTA.")

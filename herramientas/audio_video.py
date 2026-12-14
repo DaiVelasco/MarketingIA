@@ -8,7 +8,9 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / ".local" / "sonido"
-SKILLS = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "skills"
+SKILLS = [Path(os.environ["MARKETINGIA_SKILLS"])] if os.environ.get("MARKETINGIA_SKILLS") else [
+    ROOT / "skills", Path.home() / ".agents/skills", Path.home() / ".claude/skills",
+    Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "skills"]
 
 
 def main():
@@ -34,8 +36,9 @@ def main():
         script = "openverse.py" if args.herramienta == "openverse" else "diseno.py"
         command = [python, ROOT / "skills" / "diseno-sonido" / "scripts" / script]
     else:
-        folder = SKILLS / args.herramienta / "scripts"
-        if not folder.is_dir():
+        carpetas = (p / args.herramienta / "scripts" for p in SKILLS)
+        folder = next((p for p in carpetas if p.is_dir()), None)
+        if not folder:
             parser.exit(1, f"Falta instalar {args.herramienta} en {SKILLS}.\n")
         available = {p.stem: p for p in folder.glob("*.py") if not p.name.startswith("_")}
         if not extra or extra[0] not in available:

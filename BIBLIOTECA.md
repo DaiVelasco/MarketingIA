@@ -8,7 +8,7 @@ Dentro de `campanas/<cuenta>/<fecha>/Videos del proyecto - Reel de Instagram/`, 
 
 Admite MP4, MOV, M4V, MKV, WebM, AVI, MTS, M2TS, MPG, MPEG, MXF y 3GP. El proceso espera a que el tamaño y la fecha de modificación se mantengan estables al menos 15 segundos. FFprobe obtiene duración, dimensiones y pistas. El agente compara el SHA-256 con el de otros archivos de la misma cuenta para recuperar la ficha si ya hay una copia idéntica. El índice conserva ambas ubicaciones.
 
-Para un video nuevo, FFmpeg extrae entre 3 y 18 fotogramas repartidos a lo largo del archivo. La sesión de Codex del equipo recibe la plancha, sus tiempos y las observaciones sonoras para describir los planos. La ficha indica qué se ve, cuándo, para qué pieza sirve y qué podría estorbar al recortar, como un rótulo incrustado.
+Para un video nuevo, FFmpeg extrae entre 3 y 18 fotogramas repartidos a lo largo del archivo. El [modelo de visión configurado](PLATAFORMAS.md) recibe la plancha, sus tiempos y las observaciones sonoras para describir los planos. La ficha indica qué se ve, cuándo, para qué pieza sirve y qué podría estorbar al recortar, como un rótulo incrustado.
 
 ## Comprobar el sonido
 
@@ -47,17 +47,17 @@ En el traspaso al editor o a Diseño, anota el nombre exacto, el minuto o segund
 
 ## Instalar el monitor en otra PC con Windows
 
-1. Clona el repositorio en una carpeta de trabajo. Instala Python 3.11 o superior con `python.exe` y `pythonw.exe`, FFmpeg con `ffmpeg` y `ffprobe`, y el cliente de Codex. Comprueba desde PowerShell las versiones y la sesión de la cuenta que ejecutará el monitor.
+1. Clona el repositorio en una carpeta de trabajo. Instala Python 3.11 o superior con `python.exe` y `pythonw.exe`, FFmpeg con `ffmpeg` y `ffprobe`, y un modelo con visión. Comprueba desde PowerShell las versiones y la sesión de la cuenta que ejecutará el monitor.
 
    ```powershell
    python --version
-   Get-Command pythonw.exe, codex.exe
+   Get-Command pythonw.exe
    ffmpeg -version
    ffprobe -version
-   codex login status
+   python agentes.py diagnostico
    ```
 
-2. Si FFmpeg está en una carpeta particular, configura `MARKETINGIA_FFMPEG` y `MARKETINGIA_FFPROBE` con las rutas de los ejecutables, o coloca ambos en `.local/` del proyecto. El cliente de Codex debe poder ejecutar el análisis de imágenes con la sesión del usuario.
+2. Si FFmpeg está en una carpeta particular, configura `MARKETINGIA_FFMPEG` y `MARKETINGIA_FFPROBE` con las rutas de los ejecutables, o coloca ambos en `.local/` del proyecto. Comprueba el modelo elegido con `python agentes.py probar --vision`. La prueba usa una imagen sintética y puede consumir cuota.
 
 3. Desde la carpeta que contiene `biblioteca.py`, ejecuta el instalador. Registra **MarketingIA - Biblioteca audiovisual** en Inicio de la cuenta Windows y solicita el primer arranque en segundo plano. El monitor se inicia también al volver a iniciar sesión. Si mueves el proyecto, ejecuta el instalador desde su nueva ubicación.
 

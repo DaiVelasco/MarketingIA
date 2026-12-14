@@ -1,6 +1,6 @@
 # Cómo trabaja el equipo cada día
 
-El director de Codex comparte un brief entre los agentes y conserva los archivos de cada jornada. Puede avanzar desde el hallazgo de un reel hasta la revisión de un MP4, un carrusel y dos historias. En producción, el publicador cuenta con una sola plaza de feed por cuenta y fecha local. Comunidad trabaja por separado para poder atender una pregunta sobre una pieza anterior mientras Video prepara la de hoy.
+El director de MarketingIA comparte un brief entre los agentes y conserva los archivos de cada jornada. Puede avanzar desde el hallazgo de un reel hasta la revisión de un MP4, un carrusel y dos historias. En producción, el publicador cuenta con una sola plaza de feed por cuenta y fecha local. Comunidad trabaja por separado para poder atender una pregunta sobre una pieza anterior mientras Video prepara la de hoy.
 
 ```mermaid
 flowchart TD
@@ -76,7 +76,7 @@ Cada cuenta y cada jornada tienen un expediente en `campanas/<cuenta>/<AAAA-MM-D
 
 ### Edición del reel
 
-En una PC nueva, conecta la cuenta de ElevenLabs una vez con `codex mcp add elevenlabs --url https://api.elevenlabs.io/v1/mcp` y completa el acceso en la página del proveedor. Si el servidor ya está registrado, `codex mcp login elevenlabs` reanuda la autorización. El operador usa la herramienta de voz del MCP, entrega el texto literal aprobado y guarda el audio original, el ID de generación, el Flow y la huella del archivo. Registra en la ficha de marca el nombre y el identificador de la voz autorizada. Los créditos incluidos de ElevenLabs y los de invideo pertenecen a cuentas y servicios distintos. [MCP oficial de ElevenLabs](https://elevenlabs.io/docs/eleven-api/resources/mcp-server)
+Conecta el servidor MCP de ElevenLabs en la plataforma elegida. En Codex, por ejemplo, registra el servidor con `codex mcp add elevenlabs --url https://api.elevenlabs.io/v1/mcp` y completa el acceso en la página del proveedor. Si el servidor ya está registrado, `codex mcp login elevenlabs` reanuda la autorización. El operador usa la herramienta de voz del MCP, entrega el texto literal aprobado y guarda el audio original, el ID de generación, el Flow y la huella del archivo. Registra en la ficha de marca el nombre y el identificador de la voz autorizada. Los créditos incluidos de ElevenLabs y los de invideo pertenecen a cuentas y servicios distintos. [MCP oficial de ElevenLabs](https://elevenlabs.io/docs/eleven-api/resources/mcp-server)
 
 1. Dirección consulta `python campana.py historial-guiones CARPETA`, escoge el motivo del turno y comparte las fuentes vigentes. Contenidos entrega un solo `guion/voz-reel-NN.json` con la locución literal en `frases` y la planificación en `rodaje`. Dirección y Revisión leen la historia en voz alta e imaginan el rodaje toma por toma. Dirección ejecuta `python campana.py validar-guion CARPETA --revision N --hoja` y entrega `guion/rodaje-reel-NN.md` al filmmaker y a Edición. El archivo de voz sigue siendo la fuente de las palabras que pasan a ElevenLabs y Whisper. [Campos, ejemplo de escena y criterios de lectura](herramientas/GUION.md)
 2. El equipo obtiene la narración completa de ElevenLabs y conserva la pista de voz y su procedencia. Ejecuta Whisper sobre esa pista, escucha las palabras dudosas y corrige el SRT con el guion aprobado. Los silencios y la firma visual pueden quedar libres de subtítulos.

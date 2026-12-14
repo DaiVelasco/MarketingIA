@@ -1,5 +1,11 @@
 # MarketingIA
 
+## Usar MarketingIA desde otra plataforma
+
+[Conectar Codex, Claude Code, Antigravity u otro cliente](PLATAFORMAS.md) · [Guía del director](AGENTS.md)
+
+El proyecto comparte 13 perfiles, 14 herramientas y las mismas validaciones. Tras instalarlo, ejecuta `node marketingia.cjs conexion` para ver la configuración MCP de esta PC. Para trabajar por terminal usa `node marketingia.cjs listar`. El modelo de los encargos automáticos se elige por separado de la voz de Meet.
+
 [Ver los videos terminados en orden de creación](videos/README.md)
 
 Equipo de agentes para convertir una hipótesis editorial en un reel y un carrusel de Instagram. Dirección elige el objetivo, Guion especifica cada toma y lámina, Video y Diseño trabajan en paralelo, y Revisión comprueba las exportaciones antes de que Publicación use el adaptador de Meta. El bibliotecario localiza planos y la memoria por cuenta conserva instrucciones, decisiones y resultados para la campaña siguiente.
@@ -13,17 +19,17 @@ La edición incluye los plugins de Efectos y Tipografía de Converzzo, con 88 sk
 3. Abre **Reunion MarketingIA.cmd**. La primera vez te pedirá tu [clave de Gemini](https://aistudio.google.com/api-keys) si falta `GEMINI_API_KEY`. Puedes guardarla cifrada para tu usuario de Windows. Pulsa Intro sin enlace para probar el micrófono o pega la URL de una sala cuyos asistentes sepan que Gemini Live procesará el audio.
 4. Para activar la salida automática, escribe `seguir Nombre Apellido` durante la llamada, usando el nombre que muestra Meet para tu cuenta humana. Para guardarlo, completa `usuario` en `[reuniones]` de `operacion.toml`. Una vez que el agente te identifica, espera cinco minutos desde que sales. Si regresas, cancela la cuenta atrás.
 
-Una sola voz representa a Valeria (Marketing), Mario (Producción audiovisual), Mateo (Desarrollo) y Diego (Comercial). Prueba «Mateo, ¿qué mejorarías en una página de reservas?» o «Mario, busca el guion más reciente». Puedes crear y modificar guiones y hacer cortes locales con FFmpeg. Para delegar un montaje creativo a Contenidos y Edición, instala Codex CLI en esa PC e inicia sesión con `codex login`. [Uso de la voz, permisos y diagnóstico](integraciones/meet/README.md)
+Una sola voz representa a Valeria (Marketing), Mario (Producción audiovisual), Mateo (Desarrollo) y Diego (Comercial). Prueba «Mateo, ¿qué mejorarías en una página de reservas?» o «Mario, busca el guion más reciente». Puedes crear y modificar guiones y hacer cortes locales con FFmpeg. Para delegar un montaje creativo a Contenidos y Edición, [elige un modelo con visión](PLATAFORMAS.md). [Uso de la voz, permisos y diagnóstico](integraciones/meet/README.md)
 
 ### Recuperar tus proyectos en otra PC
 
 La descarga empieza en modo ensayo con `cuenta.demo`. Para llevar tu trabajo, detén primero las escrituras del monitor y las campañas en el equipo de origen. Transfiere por un medio privado las carpetas `campanas/`, `biblioteca/`, `memoria/`, `referencias/marca/` y, para conservar el registro de publicaciones, `estado/`. Conserva la estructura de carpetas y las bases SQLite. Copia la ficha `MARCA.md` y revisa en `operacion.toml` la cuenta, la zona y el nombre visible en Meet. Conserva el modo ensayo hasta verificar los servicios en la nueva PC.
 
-En el equipo de destino, vuelve a configurar las credenciales de los proveedores que uses. Los perfiles del navegador, las claves, los entornos de Python y las dependencias de Node se preparan en cada PC. Las automatizaciones de Codex se configuran por separado. Mantén el ciclo de publicación activo en una sola máquina por cuenta.
+En el equipo de destino, vuelve a configurar las credenciales de los proveedores que uses. Los perfiles del navegador, las claves, los entornos de Python y las dependencias de Node se preparan en cada PC. Configura las automatizaciones en tu plataforma de destino. Mantén el ciclo de publicación activo en una sola máquina por cuenta.
 
 ## Instalación manual y configuración de campaña
 
-1. Instala Git, Python 3.11 o posterior, Node.js 22 o posterior y FFmpeg con FFprobe, libx264 y libass. Para delegar y clasificar imágenes, configura Codex y abre el proyecto en una sesión con acceso a los especialistas. Los trece perfiles están en `.codex/agents/`.
+1. Instala Git, Python 3.11 o posterior, Node.js 22 o posterior y FFmpeg con FFprobe, libx264 y libass. Para delegar y clasificar imágenes, [elige un modelo con visión](PLATAFORMAS.md). Los trece perfiles están en `.codex/agents/`.
 2. Clona el repositorio y prepara las dependencias desde su raíz. Estas instrucciones usan PowerShell en Windows. En macOS y Linux activa el entorno con `source .venv/bin/activate`.
 
    ```powershell
@@ -85,7 +91,7 @@ node herramientas/exportar.cjs "$jornada/carrusel" --verificar
 
 ## Operación autónoma
 
-Abre la carpeta raíz como proyecto en Codex. Para una primera jornada pide al director que ejecute el ciclo de `AGENTS.md` y `OPERACION.md`. Dirección recupera el brief si la jornada ya existe y entrega a cada especialista su ruta de salida. Para pasar de la prueba a la operación recurrente, crea en tu instalación dos automatizaciones con esta carpeta como directorio de trabajo. Ajusta sus horarios al huso de la cuenta y mantén disponible un equipo con sus conectores.
+Abre la carpeta raíz como proyecto en tu plataforma de agentes. Para una primera jornada pide al director que ejecute el ciclo de `AGENTS.md` y `OPERACION.md`. Dirección recupera el brief si la jornada ya existe y entrega a cada especialista su ruta de salida. Para pasar de la prueba a la operación recurrente, crea en tu instalación dos automatizaciones con esta carpeta como directorio de trabajo. Ajusta sus horarios al huso de la cuenta y mantén disponible un equipo con sus conectores.
 
 | Frecuencia de ejemplo | Instrucción para la automatización |
 |---|---|

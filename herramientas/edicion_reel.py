@@ -41,10 +41,10 @@ def numero(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
-def orden_montaje(folder, version):
+def orden_montaje(folder, version, *, borrador=None):
     if version < 1:
         raise ValueError("La revisión debe ser un número positivo.")
-    plan = folder / "guion" / f"montaje-reel-{version:02}.json"
+    plan = borrador or folder / "guion" / f"montaje-reel-{version:02}.json"
     data = cargar(plan)
     duration, orders = data.get("duracion"), data.get("ordenes")
     if not numero(duration) or duration <= 0 or not isinstance(orders, list):

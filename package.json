@@ -7,7 +7,7 @@
   "scripts": {
     "meet": "node integraciones/meet/reunion.cjs",
     "diagnostico": "node integraciones/meet/reunion.cjs --diagnostico",
-    "test": "node --test pruebas/reunion-meet.test.cjs"
+    "test": "node --test pruebas/reunion-meet.test.cjs pruebas/plataformas.test.cjs"
   },
   "dependencies": {
     "jszip": "3.10.1",

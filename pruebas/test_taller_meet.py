@@ -73,8 +73,67 @@ class TallerMeetTest(unittest.TestCase):
         self.assertEqual(fallo["estado"], "error")
         self.assertFalse((self.t.carpeta(fallo["encargo"]) / "video.mp4").exists())
 
-    @unittest.skipUnless(os.environ.get("MARKETINGIA_PRUEBA_EQUIPO") == "1", "requiere sesión Codex y conexión")
+    def test_montaje_con_servidor_multimodal_local(self):
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        from threading import Thread
+        import agentes
+        from herramientas import modelos
+        for rol in ("contenidos", "editor_video"):
+            destino = self.root / ".codex/agents" / (rol + ".toml")
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / ".codex/agents" / destino.name, destino)
+        fuente = self.fuente
+        recibidas = []
+
+        class Simulador(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                datos = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                recibidas.append((self.path, datos))
+                if datos["model"] == "texto":
+                    entrega = {"titulo":"Faro", "relato":"Luz azul",
+                               "escenas":[{"que_se_ve":"Faro","texto":"Luz","intencion":"Prueba"}]}
+                else:
+                    entrega = {"escenas":[{"recurso":fuente,"inicio":0,"segundos":1,"texto":"Faro","efecto":"corte"}],
+                               "sonido":"silencio","audio":None}
+                cuerpo = json.dumps({"choices":[{"message":{"content":json.dumps(entrega)}}]}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(cuerpo)
+
+        with HTTPServer(("127.0.0.1", 0), Simulador) as servidor, patch.dict(os.environ, {"MARKETINGIA_API_KEY":""}):
+            hilo = Thread(target=servidor.serve_forever, daemon=True)
+            hilo.start()
+            try:
+                for modelo in ("texto", "vision"):
+                    modelos.configurar({"proveedor":"compatible", "modelo":modelo,
+                                        "url":f"http://127.0.0.1:{servidor.server_port}/v1"}, modelo=="vision", self.root)
+                args = {"fecha":self.dia, "titulo":"Prueba", "indicacion":"Presenta el faro", "recursos":[fuente]}
+                recibo = self.esperar(self.t.iniciar("encargar_equipo", args, "multimodal"))
+            finally:
+                servidor.shutdown()
+                hilo.join()
+        self.assertEqual([r[0] for r in recibidas], ["/v1/chat/completions"]*2)
+        self.assertIn("contenidos", recibidas[0][1]["messages"][0]["content"])
+        bloques = recibidas[1][1]["messages"][0]["content"]
+        self.assertIn("Luz azul", bloques[0]["text"])
+        self.assertTrue(bloques[1]["image_url"]["url"].startswith("data:image/jpeg;base64,/9j/"))
+        self.assertIn("Luz azul", (self.root / recibo["guion"]).read_text("utf-8"))
+        self.assertEqual(recibo["fotogramas"], 30)
+        info = biblioteca.inspeccionar(self.root, self.root / recibo["archivo"])
+        self.assertEqual((info["ancho"], info["alto"]), (1080, 1920))
+        self.assertTrue(agentes.ver_planos(self.b, fuente)["segundos"])
+
+    @unittest.skipUnless(os.environ.get("MARKETINGIA_PRUEBA_EQUIPO") == "1", "requiere modelo real y conexión")
     def test_equipo_real(self):
+        from herramientas import modelos
+        config = ROOT / modelos.ARCHIVO
+        if config.is_file():
+            (self.root / ".local").mkdir(exist_ok=True)
+            shutil.copy(config, self.root / modelos.ARCHIVO)
         carpeta = self.root / ".codex/agents"
         carpeta.mkdir(parents=True)
         for rol in ["contenidos", "editor_video"]:
