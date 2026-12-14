@@ -2,8 +2,9 @@
 import argparse
 import datetime as dt
 import json
+import ntpath
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import shutil
 import subprocess
@@ -20,8 +21,13 @@ ROOT = Path(__file__).resolve().parent
 
 
 def cfg():
-    with (ROOT / "operacion.toml").open("rb") as f:
-        return tomllib.load(f)
+    return tomllib.loads((ROOT / "operacion.toml").read_text("utf-8-sig"))
+
+
+def nombre_reservado(nombre):
+    if hasattr(ntpath, "isreserved"):
+        return ntpath.isreserved(nombre)
+    return PureWindowsPath(nombre).is_reserved()
 
 
 def local_day(zone):
@@ -44,7 +50,7 @@ def account_name(value):
     value = value.removeprefix("@").lower()
     if not re.fullmatch(r"[a-z0-9_][a-z0-9._]{0,29}", value) or value.endswith("."):
         raise ValueError("Nombre de cuenta no válido.")
-    if Path(value).is_reserved():
+    if nombre_reservado(value):
         raise ValueError("Ese nombre no se puede usar como carpeta portable.")
     return value
 

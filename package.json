@@ -2,8 +2,13 @@
   "name": "marketingia-operacion",
   "version": "1.0.0",
   "private": true,
-  "description": "Exportación gráfica y verificación de reproducción de MarketingIA",
-  "engines": { "node": ">=20" },
+  "description": "Reuniones de voz, exportación gráfica y revisión de MarketingIA",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "meet": "node integraciones/meet/reunion.cjs",
+    "diagnostico": "node integraciones/meet/reunion.cjs --diagnostico",
+    "test": "node --test pruebas/reunion-meet.test.cjs"
+  },
   "dependencies": {
     "jszip": "3.10.1",
     "playwright-core": "1.58.2"

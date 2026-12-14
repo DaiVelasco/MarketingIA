@@ -6,9 +6,24 @@ Equipo de agentes para convertir una hipótesis editorial en un reel y un carrus
 
 La edición incluye los plugins de Efectos y Tipografía de Converzzo, con 88 skills y preparación local de los modelos de seguimiento y profundidad. El equipo selecciona cada recurso por escena y entrega el plan y su revisión. [Instalación, catálogo y traspasos](integraciones/converzzo/README.md)
 
-## Instalar en otra PC
+## Empezar en Windows
 
-1. Instala Git, Python 3.11 o posterior, Node.js 20 o posterior y FFmpeg con FFprobe. Para delegar y clasificar imágenes, configura Codex y abre el proyecto en una sesión con acceso a los especialistas. Los trece perfiles están en `.codex/agents/`.
+1. [Descarga el ZIP de MarketingIA](https://github.com/DaiVelasco/MarketingIA/archive/refs/heads/main.zip), extrae **toda la carpeta** en una ruta corta como `C:\Proyectos\MarketingIA` y abre **Instalar MarketingIA.cmd**. También puedes usar una copia de Git. El instalador comprueba Python, Node.js, FFmpeg, FFprobe y el navegador. Si falta un programa, ofrece instalarlo con WinGet. Prepara las dependencias dentro del proyecto y comprueba el acceso al taller.
+2. Para reuniones, abre **Verificar cuenta de Meet.cmd**, elige la cuenta de Google del representante y cierra esa ventana al ver Meet. Usa tu navegador habitual para asistir como anfitrión.
+3. Abre **Reunion MarketingIA.cmd**. La primera vez te pedirá tu [clave de Gemini](https://aistudio.google.com/api-keys) si falta `GEMINI_API_KEY`. Puedes guardarla cifrada para tu usuario de Windows. Pulsa Intro sin enlace para probar el micrófono o pega la URL de una sala cuyos asistentes sepan que Gemini Live procesará el audio.
+4. Para activar la salida automática, escribe `seguir Nombre Apellido` durante la llamada, usando el nombre que muestra Meet para tu cuenta humana. Para guardarlo, completa `usuario` en `[reuniones]` de `operacion.toml`. Una vez que el agente te identifica, espera cinco minutos desde que sales. Si regresas, cancela la cuenta atrás.
+
+Una sola voz representa a Valeria (Marketing), Mario (Producción audiovisual), Mateo (Desarrollo) y Diego (Comercial). Prueba «Mateo, ¿qué mejorarías en una página de reservas?» o «Mario, busca el guion más reciente». Puedes crear y modificar guiones y hacer cortes locales con FFmpeg. Para delegar un montaje creativo a Contenidos y Edición, instala Codex CLI en esa PC e inicia sesión con `codex login`. [Uso de la voz, permisos y diagnóstico](integraciones/meet/README.md)
+
+### Recuperar tus proyectos en otra PC
+
+La descarga empieza en modo ensayo con `cuenta.demo`. Para llevar tu trabajo, detén primero las escrituras del monitor y las campañas en el equipo de origen. Transfiere por un medio privado las carpetas `campanas/`, `biblioteca/`, `memoria/`, `referencias/marca/` y, para conservar el registro de publicaciones, `estado/`. Conserva la estructura de carpetas y las bases SQLite. Copia la ficha `MARCA.md` y revisa en `operacion.toml` la cuenta, la zona y el nombre visible en Meet. Conserva el modo ensayo hasta verificar los servicios en la nueva PC.
+
+En el equipo de destino, vuelve a configurar las credenciales de los proveedores que uses. Los perfiles del navegador, las claves, los entornos de Python y las dependencias de Node se preparan en cada PC. Las automatizaciones de Codex se configuran por separado. Mantén el ciclo de publicación activo en una sola máquina por cuenta.
+
+## Instalación manual y configuración de campaña
+
+1. Instala Git, Python 3.11 o posterior, Node.js 22 o posterior y FFmpeg con FFprobe, libx264 y libass. Para delegar y clasificar imágenes, configura Codex y abre el proyecto en una sesión con acceso a los especialistas. Los trece perfiles están en `.codex/agents/`.
 2. Clona el repositorio y prepara las dependencias desde su raíz. Estas instrucciones usan PowerShell en Windows. En macOS y Linux activa el entorno con `source .venv/bin/activate`.
 
    ```powershell
@@ -18,6 +33,7 @@ La edición incluye los plugins de Efectos y Tipografía de Converzzo, con 88 sk
    .\.venv\Scripts\Activate.ps1
    python -m pip install -r requirements.txt
    npm ci
+   npm run diagnostico
    ```
 
 3. El exportador gráfico usa Chrome, Edge o Chromium instalado. Si hace falta el navegador, ejecuta `npx playwright-core install chromium`. El montaje profesional tiene sus propias dependencias de vídeo y comandos de instalación. [Plantilla de edición](herramientas/plantilla_reel/)
@@ -27,7 +43,10 @@ La edición incluye los plugins de Efectos y Tipografía de Converzzo, con 88 sk
 
 ## Primera prueba local
 
+Desde la raíz del proyecto, activa el entorno de Python o ejecuta los comandos con `.\.venv\Scripts\python.exe`. Las pruebas de Meet usan una sala simulada y un vídeo de prueba que se crea en una carpeta temporal.
+
 ```powershell
+npm test
 python -B -m unittest discover -s pruebas
 python radar.py demo
 python campana.py iniciar --cuenta cuenta.demo --fecha 2030-01-15

@@ -5,6 +5,8 @@ import math
 
 
 INTENCIONES = ("cercano", "curioso", "sereno", "enérgico", "seguro")
+MODOS_HIGGSFIELD = {"genjutsu_lite": "Genjutsu Lite", "genjutsu": "Genjutsu",
+                    "imagen_a_video": "Imagen a video", "texto_a_video": "Texto a video"}
 BLOQUES = {"toma": ("quien", "accion", "fin"), "camara": ("posicion", "plano", "foco"),
            "edicion": ("entrada", "corte", "enlace")}
 
@@ -91,6 +93,17 @@ def validar(guion):
         for bloque, campos in BLOQUES.items():
             for campo in campos:
                 texto(escena.get(bloque), campo, f"{donde}, {bloque}")
+        if "higgsfield" in escena:
+            encargo = escena["higgsfield"]
+            modo = texto(encargo, "modo", f"Higgsfield de la {donde}")
+            if modo not in MODOS_HIGGSFIELD:
+                raise ValueError(f"Modo de Higgsfield desconocido en {donde}: {modo}.")
+            for campo in ("motivo", "prompt"):
+                texto(encargo, campo, f"Higgsfield de la {donde}")
+            if modo != "texto_a_video" or "referencia" in encargo:
+                texto(encargo, "referencia", f"Higgsfield de la {donde}")
+            if modo == "genjutsu_lite":
+                texto(encargo, "resultado_visible", f"Genjutsu Lite de la {donde}")
         segundos = escena.get("segundos")
         if type(segundos) not in (int, float) or not math.isfinite(segundos) or segundos <= 0:
             raise ValueError(f"Indica segundos aproximados positivos en {donde}.")
@@ -142,8 +155,18 @@ def hoja(guion):
         locucion = f"({escena['intencion']}) " + " ".join(frases[v] for v in voces) if voces else "Solo sonido de escena."
         toma, camara, edicion = (escena[k] for k in ("toma", "camara", "edicion"))
         lineas.extend(["", f"## Escena {n} · {inicio:g}–{fin:g} s", "", f"**Locución** · {locucion}",
-                       "", f"**Toma** · {toma['quien']} · {toma['accion']} · {toma['fin']}",
-                       "", f"**Cámara** · {camara['posicion']} · {camara['plano']} · Foco en {camara['foco']}.",
+                       "", f"**Toma** · {toma['quien']} · {toma['accion']} · {toma['fin']}"])
+        if "higgsfield" in escena:
+            encargo = escena["higgsfield"]
+            lineas.extend(["", f"**Higgsfield · {MODOS_HIGGSFIELD[encargo['modo']]}** · {encargo['motivo']}",
+                           "", f"**Prompt** · {encargo['prompt']}"])
+            if "referencia" in encargo:
+                lineas.extend(["", f"**Referencia** · {encargo['referencia']}"])
+            if encargo["modo"] == "genjutsu_lite":
+                voz = f"{guion.get('voz') or 'CLARI'} en off. " if voces else ""
+                lineas.extend(["", f"**Comprobación del gesto** · {encargo['resultado_visible']}",
+                               "", f"**Actuación y mezcla** · {voz}Personaje en silencio, sin sincronización labial."])
+        lineas.extend(["", f"**Cámara** · {camara['posicion']} · {camara['plano']} · Foco en {camara['foco']}.",
                        "", f"**Entrada** · {edicion['entrada']}", "", f"**Corte** · {edicion['corte']}",
                        "", f"**Continuidad** · {edicion['enlace']}", "", f"**Sonido** · {escena['sonido']}",
                        "", f"**Texto gráfico** · {escena['texto_grafico'] or 'Plano limpio.'}"])

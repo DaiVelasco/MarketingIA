@@ -5,14 +5,14 @@ from datetime import date, datetime
 import hashlib
 import json
 import os
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 import re
 import shutil
 import sqlite3
 from uuid import uuid4
 from zipfile import BadZipFile, ZipFile, ZipInfo
 
-from campana import account_name
+from campana import account_name, nombre_reservado
 from herramientas.edicion_reel import local, sha256, texto
 
 
@@ -47,7 +47,7 @@ def directorio_portal(carpeta, ronda=None):
     base = carpeta / "portal"
     if ronda is None:
         return base
-    if not isinstance(ronda, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", ronda) or PureWindowsPath(ronda).is_reserved():
+    if not isinstance(ronda, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", ronda) or nombre_reservado(ronda):
         raise ValueError("Usa un slug de ronda de hasta 64 caracteres con letras minúsculas, números, guiones o subrayados.")
     destino = base / ronda
     if destino.resolve() != base.resolve() / ronda:

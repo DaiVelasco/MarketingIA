@@ -157,7 +157,7 @@ def fotogramas(root, path, duracion, work):
     return sheet, times
 
 
-def agente(root, path, info):
+def cliente_codex():
     exe = os.environ.get("MARKETINGIA_CODEX") or shutil.which("codex")
     if (not exe or not Path(exe).is_file()) and os.name == "nt":
         vendor = Path(os.environ.get("LOCALAPPDATA", ".")) / "OpenAI/Codex/bin"
@@ -165,6 +165,11 @@ def agente(root, path, info):
         exe = str(clients[0]) if clients else None
     if not exe or not Path(exe).is_file():
         raise RuntimeError("No se encuentra Codex. Configura MARKETINGIA_CODEX o añade codex al PATH.")
+    return exe
+
+
+def agente(root, path, info):
+    exe = cliente_codex()
     perfil = (ROOT / ".codex/agents/bibliotecario_video.toml").read_text(encoding="utf-8-sig")
     import tomllib
     with tempfile.TemporaryDirectory() as tmp:

@@ -34,7 +34,7 @@ Contenidos completa **un solo original**, `guion/voz-reel-NN.json`. Conserva `ti
 | Bloque por escena | Qué recibe rodaje y edición |
 | --- | --- |
 | Locución | `frases` con los ID exactos, en orden, e `intencion` entre `cercano`, `curioso`, `sereno`, `enérgico` o `seguro`. Para un gesto que se entiende por su sonido, usa `frases: []` y describe qué se oye en `sonido`. |
-| Toma | `toma.quien` identifica al sujeto, `toma.accion` lo que hace y `toma.fin` el momento en que termina. Indica si hay que filmarla, si será una ilustración Genjutsu o si se necesita material de archivo. Biblioteca localizará el archivo y sus segundos tras alinear la voz. |
+| Toma | `toma.quien` identifica al sujeto, `toma.accion` lo que hace y `toma.fin` el momento en que termina. Indica qué se filma, se busca en archivo o se genera. Para un plano de Higgsfield, añade el bloque de encargo descrito abajo. Biblioteca localizará el material real y sus segundos tras alinear la voz. |
 | Cámara y detalles | `camara.posicion` indica desde dónde y a qué altura poner el teléfono, `camara.plano` el tamaño de plano y `camara.foco` el detalle enfocado. Grabar en vertical 9:16, con horizonte derecho y un segundo antes y después del gesto. Esos dos márgenes sirven al corte y quedan fuera de la duración estimada. |
 | Edición y sonido | `edicion.entrada` identifica el gesto inicial, `edicion.corte` el cuadro o sonido de salida y `edicion.enlace` lo que veremos u oiremos a continuación. Para una transición, indica las dos imágenes y la relación entre ellas. `sonido` precisa voz limpia, entrada o bajada de música, efecto puntual o silencio. Asocia cada efecto al fotograma de la acción y deja las pausas libres del ruido del taller. Prioriza sonidos, logo y gráficos globales de Konduce. Pide Remotion o Converzzo cuando ayuden a entender algo concreto. |
 | Texto y duración | `segundos` estima el tiempo en pantalla; la hoja suma los intervalos. `texto_grafico` contiene el texto exacto de un dato útil o `null` para un plano limpio. Los subtítulos siguen siendo grandes, legibles y sincronizados con la voz aunque no haya gráfico. |
@@ -56,10 +56,39 @@ Por ejemplo, si `f2` contiene «Esa misma», este fragmento especifica cómo fil
 
 Reserva una toma estable, con espacio en el centro para el logo y su halo blanco suave. Sitúa ese tratamiento en la toma propia de salida y deja respirar el CTA. Incluye en los segundos del guion la transición y los últimos 78 cuadros de la placa aprobada a 30 fps. La firma de referencia conserva su imagen original. [Cierre de la cuenta](../MARCA.md#cierre-de-los-reels)
 
+## Cómo decidir qué tomas generar en Higgsfield
+
+En cada nuevo reel de Konduce asigna a la toma nueva de Genjutsu Lite una acción que ayude a resolver la pregunta del reel. Escribe qué se ve al comienzo, qué hace la persona y en qué cuadro se reconoce el resultado. En el reel de las llaves, por ejemplo, la presentadora gira el llavero hacia cámara, señala la llave de casa y deja la argolla naranja visible junto al control. Puede acercarse a la mesa si necesita tomarlo. Mantiene la boca en reposo durante la acción. CLARI cuenta el hallazgo en off. Elige una referencia de movimiento que contenga el gesto completo, incluidas las manos cuando importen.
+
+Después lee las demás escenas. Propón video generado si permite ver un detalle difícil de filmar, enlazar dos acciones con continuidad o ilustrar una idea que el metraje previsto deja confusa. Puede haber varios planos de apoyo o ninguno. Cuando el relato promete mostrar un trabajo realizado, un cliente real o el resultado de un servicio, usa una toma auténtica que lo respalde.
+
+Incluye `higgsfield` dentro de cada escena que lo necesite. Escribe el `motivo` en términos de lo que entenderá el espectador y el `prompt` con sujeto, acción, encuadre, movimiento y cuadro de salida. Los `segundos` de la escena fijan la duración estimada y `edicion.enlace` identifica el plano contiguo. Elige uno de estos valores de `modo`:
+
+- `genjutsu_lite` para la actuación de la persona. En `referencia` identifica el personaje y el movimiento que ejecutará. En `resultado_visible` indica el detalle que el revisor debe poder reconocer con el sonido apagado. Describe en el prompt a la persona actuando en silencio. Las frases asignadas son narración en off de CLARI. Si la acción se entiende por su sonido, usa `frases: []`. Edición omite el trabajo de sincronización labial.
+- `imagen_a_video` para animar una foto autorizada cuando importe reconocer el objeto, el color o la sede. En `referencia` identifica la foto o el encuadre concreto que Biblioteca debe aportar.
+- `texto_a_video` para un inserto ilustrativo que pueda construirse desde la descripción. La referencia visual es opcional.
+
+Por ejemplo, en una escena de dos segundos entre la entrega de una llave y el cierre de un bolsillo, el guion puede pedir este inserto:
+
+```json
+{
+  "higgsfield": {
+    "modo": "imagen_a_video",
+    "motivo": "Ver que la llave queda enganchada antes de que la mano la suelte.",
+    "referencia": "Foto autorizada del llavero del rodaje, con la argolla naranja a la derecha.",
+    "prompt": "Vertical 9:16. Plano detalle fijo a la altura de la mesa. Una mano engancha la argolla naranja en el mosquetón. Conserva su color y forma. Termina cuando la pestaña cierra y los dedos sueltan la llave."
+  }
+}
+```
+
+En la hoja, pide el clic al cerrar la pestaña y corta al bolsillo en ese instante. Si un crudo muestra bien todo el gesto, Contenidos puede resolver el inserto con ese material y actualizar la orden con Dirección.
+
 ## Lectura y traspaso
 
 **Dirección y Revisión** leen en voz alta la locución, cronometran una lectura con los gestos y comprueban que la respuesta se vea antes del CTA. Revisión señala la escena exacta si faltan posición de cámara, acción, corte, fuente o continuidad de sonido. Devuelve «mostrar confianza» o «hacer una transición dinámica» con una indicación que el filmmaker pueda ejecutar. Dirección contrasta las diferencias de fondo entre turnos incluso cuando los títulos usan palabras distintas.
 
 **Dirección** valida con `python campana.py validar-guion CARPETA --revision N --hoja`. El comando comprueba los campos, el orden de la voz, el CTA final y las repeticiones literales entre turnos del día. Entrega `guion/rodaje-reel-NN.md` al filmmaker y a `editor_video`. La lectura editorial decide si la promesa se cumple y si las fuentes prueban lo escrito.
 
-**Edición** recibe el encargo que el prompt llama «OpenCode». Produce la voz aprobada de CLARI, conserva las pausas de sonido previstas, alinea con Whisper y entonces selecciona el metraje con Biblioteca. Traslada los cortes propuestos al reloj real en `montaje-reel-NN.json`. Una toma hablada se vincula a `frase`. Para un gesto sin locución, usa `escena` con el número de la hoja (desde 1), omite `frase` y conserva archivo, tiempos y motivo. La toma nueva de Genjutsu tiene una función asignada en la historia. Revisión escucha y mira el máster contra la misma hoja y la placa de marca. Si el encargo es solo de guion, la entrega termina en la hoja legible.
+Para cada bloque `higgsfield`, Contenidos añade en la orden de montaje `herramienta: "Higgsfield"` y `escena` con el número de la hoja, empezando por 1. Tras alinear la voz, ajusta entrada y salida a la frase o al gesto. Edición consulta el modelo disponible para esa modalidad, comprueba insumos, cotización y presupuesto antes de generar, y devuelve por orden el modelo utilizado, el ID de generación, el archivo y los segundos usados. Revisión mira el primer y último cuadro del inserto junto con sus planos vecinos y contrasta la acción, la referencia y el corte.
+
+**Edición** recibe el encargo que el prompt llama «OpenCode». Produce la voz aprobada de CLARI, conserva las pausas de sonido previstas, alinea con Whisper y entonces selecciona el metraje con Biblioteca. Traslada los cortes propuestos al reloj real en `montaje-reel-NN.json`. Una toma hablada se vincula a `frase`. Para un gesto sin locución, usa `escena` con el número de la hoja (desde 1), omite `frase` y conserva archivo, tiempos y motivo. En la toma nueva de Genjutsu Lite, reproduce el gesto en silencio para comprobar que se entienda y revisa que la boca permanezca en reposo mientras CLARI narra en off. Revisión escucha y mira el máster contra la misma hoja y la placa de marca. Si el encargo es solo de guion, la entrega termina en la hoja legible.

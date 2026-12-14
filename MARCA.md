@@ -23,9 +23,9 @@ Registra el archivo de identidad y la referencia que justifica cada decisión vi
 
 En los reels nuevos de Konduce se oyen CLARI o las voces del rodaje limpias, la música elegida para la historia y los efectos de acciones concretas. Retira el fondo continuo del taller, incluidos el zumbido de equipos y las conversaciones ajenas. Un detalle como el clic de un mosquetón puede ocupar por sí solo una pausa. La placa conserva su cola musical aprobada.
 
-## Toma de Genjutsu en cada reel
+## Toma de Genjutsu Lite en cada reel
 
-Cada reel nuevo de Konduce incluye una toma de Higgsfield Genjutsu generada para su guion. Dirección y Contenidos eligen la acción que se necesita ver. Biblioteca puede aportar material anterior como referencia de identidad, lugar o movimiento. Edición anota el ID de la nueva generación y el intervalo que aparece en el máster. Revisión comprueba la acción en ese tramo.
+Cada reel nuevo de Konduce incluye una toma de Higgsfield Genjutsu Lite generada para su guion. Dirección y Contenidos eligen la acción y el resultado que se necesita ver. Biblioteca puede aportar material anterior como referencia de identidad, lugar o movimiento. Edición anota el ID de la nueva generación y el intervalo que aparece en el máster. Revisión comprueba la acción con el sonido apagado. [Órdenes por escena](herramientas/GUION.md#cómo-decidir-qué-tomas-generar-en-higgsfield)
 
 ## Cierre de los reels
 

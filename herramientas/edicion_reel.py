@@ -50,14 +50,20 @@ def orden_montaje(folder, version):
     if not numero(duration) or duration <= 0 or not isinstance(orders, list):
         raise ValueError("La orden necesita duracion positiva en segundos y una lista de ordenes.")
     assigned = {tool: [] for tool in HERRAMIENTAS}
+    escenas_higgsfield = set()
     ids = set()
     for row in orders:
         if not isinstance(row, dict) or any(not texto(row.get(k)) for k in
                                             ("id", "herramienta", "instruccion", "insumo", "resultado")):
             raise ValueError("Cada orden necesita id, herramienta, instruccion, insumo y resultado.")
         key, tool = row["id"], row["herramienta"]
-        if key in ids or tool not in (*HERRAMIENTAS, *CONVERZZO, *AUDIO_OPCIONAL):
+        if key in ids or tool not in (*HERRAMIENTAS, *CONVERZZO, *AUDIO_OPCIONAL, "Higgsfield"):
             raise ValueError(f"Identificador repetido o herramienta desconocida en {key}.")
+        if tool == "Higgsfield":
+            escena = row.get("escena")
+            if type(escena) is not int or escena < 1:
+                raise ValueError(f"Indica el número de escena del guion para la orden Higgsfield {key}.")
+            escenas_higgsfield.add(escena)
         if tool in CONVERZZO and "skill" in row:
             skill = row["skill"]
             if (not isinstance(skill, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", skill)
@@ -92,14 +98,15 @@ def orden_montaje(folder, version):
         result["cierre_referencia"] = plate
     contract = data.get("guion_voz")
     if contract is None:
-        if guion_rodaje.requiere_rodaje(folder):
+        if escenas_higgsfield or guion_rodaje.requiere_rodaje(folder):
             raise ValueError("Falta guion_voz con el guion de rodaje de la jornada.")
         # Las entregas previas ya revisadas conservan el contrato con el que se aprobaron.
         receipt = folder / "revision" / f"edicion-reel-{version:02}.json"
         if not receipt.is_file() or cargar(receipt).get("orden_sha256") != digest:
             raise ValueError("Falta guion_voz con la locución, los subtítulos y las tomas por frase.")
     else:
-        result["subtitulos_sha256"] = validar_guion_voz(folder, version, duration, contract)
+        result["subtitulos_sha256"] = validar_guion_voz(folder, version, duration, contract,
+                                                        escenas_higgsfield=escenas_higgsfield)
     return result
 
 
@@ -135,11 +142,19 @@ def leer_subtitulos(path, duration):
     return cues
 
 
-def validar_guion_voz(folder, version, duration, contract):
+def validar_guion_voz(folder, version, duration, contract, *, escenas_higgsfield=None):
     script = folder / "guion" / f"voz-reel-{version:02}.json"
     guion = cargar(script)
     if "rodaje" in guion or guion_rodaje.requiere_rodaje(folder):
         guion_rodaje.validar(guion)
+    if escenas_higgsfield is not None:
+        previstas = {n for n, escena in enumerate(guion.get("rodaje", {}).get("escenas", []), 1)
+                     if "higgsfield" in escena}
+        if previstas != escenas_higgsfield:
+            faltan = sorted(previstas - escenas_higgsfield)
+            sobran = sorted(escenas_higgsfield - previstas)
+            raise ValueError(f"Las órdenes Higgsfield deben coincidir con el guion. "
+                             f"Escenas sin orden: {faltan}. Escenas sin encargo: {sobran}.")
     phrases = guion.get("frases")
     if not isinstance(contract, dict) or not isinstance(phrases, list) or not phrases:
         raise ValueError("Se necesita un guion de voz con frases.")

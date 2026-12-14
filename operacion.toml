@@ -14,3 +14,8 @@ formatos = ["reel", "carrusel"]
 acciones_habilitadas = []
 # Directorio HTTPS de la marca donde Meta puede leer cada JPG como <sha256>.jpg.
 base_imagenes_https = ""
+
+[reuniones]
+# Nombre visible del anfitrión humano para salir cinco minutos después de su partida.
+# También se puede escribir «seguir Nombre Apellido» durante la reunión.
+usuario = ""
